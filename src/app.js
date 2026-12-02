@@ -9,6 +9,7 @@ let original = new Map();
 let busy = false;
 let conflict = false;
 let activeQuery = "";
+let activeClass = "";
 let page = 1;
 let pages = 1;
 
@@ -30,7 +31,7 @@ function renderControls() {
   byId("reload").disabled = busy;
   controls.forEach((input) => { input.disabled = busy; });
   byId("lock").disabled = busy;
-  document.querySelectorAll("#results button, #search input, #search button, #unlock button")
+  document.querySelectorAll("#results button, #search input, #search button, #search select, #unlock button")
     .forEach((element) => { element.disabled = busy; });
   byId("previous").disabled = busy || page <= 1;
   byId("next").disabled = busy || page >= pages;
@@ -83,6 +84,9 @@ function lock() {
   byId("pagination").hidden = true;
   byId("clear-search").hidden = true;
   activeQuery = "";
+  activeClass = "";
+  byId("class-filter").replaceChildren(new Option("Semua kelas", ""));
+  byId("class-semester").textContent = "";
   page = pages = 1;
   clearStudent();
   byId("access").hidden = false;
@@ -180,12 +184,19 @@ function buildForm(definitions) {
   }
 }
 
-async function loadPage(query, requestedPage) {
-  const result = await api("/api/search", { query, page: requestedPage });
+async function loadPage(query, requestedPage, className = activeClass) {
+  const result = await api("/api/search", { query, page: requestedPage, class_name: className || null });
   activeQuery = query;
+  activeClass = className;
   page = result.page;
   pages = result.pages;
-  byId("clear-search").hidden = !activeQuery;
+  byId("clear-search").hidden = !activeQuery && !activeClass;
+  const options = [...result.class_options].sort(new Intl.Collator("id-ID", { numeric: true }).compare);
+  if (activeClass && !options.includes(activeClass)) options.push(activeClass);
+  const classes = byId("class-filter");
+  classes.replaceChildren(new Option("Semua kelas", ""), ...options.map((name) => new Option(name, name)));
+  classes.value = activeClass;
+  byId("class-semester").textContent = result.semester ? "Semester " + result.semester : "Belum ada kelas reguler.";
   byId("results").replaceChildren();
   byId("search-status").textContent = result.total
     ? new Intl.NumberFormat("id-ID").format(result.total) + " siswa"
@@ -200,7 +211,10 @@ async function loadPage(query, requestedPage) {
     if (person.id === selectedId) button.setAttribute("aria-current", "true");
     const ids = document.createElement("small");
     ids.textContent = idLabel(person);
-    button.append(ids);
+    const classTag = document.createElement("span");
+    classTag.className = "class-tag";
+    classTag.textContent = person.classes.length ? person.classes.join(", ") : "Belum ada kelas di semester ini";
+    button.append(ids, classTag);
     button.addEventListener("click", () => {
       if (selectedId === person.id || !discardEdits()) return;
       perform(async () => {
@@ -249,11 +263,18 @@ byId("lock").addEventListener("click", () => {
 
 byId("search").addEventListener("submit", (event) => {
   event.preventDefault();
-  perform(() => loadPage(byId("query").value.trim(), 1));
+  perform(() => loadPage(byId("query").value.trim(), 1, byId("class-filter").value));
 });
 byId("clear-search").addEventListener("click", () => {
-  byId("query").value = "";
-  perform(() => loadPage("", 1));
+  perform(async () => {
+    await loadPage("", 1, "");
+    byId("query").value = "";
+  });
+});
+byId("class-filter").addEventListener("change", () => {
+  const filter = byId("class-filter");
+  perform(() => loadPage(byId("query").value.trim(), 1, filter.value))
+    .then(() => { filter.value = activeClass; });
 });
 byId("previous").addEventListener("click", () => perform(() => loadPage(activeQuery, page - 1)));
 byId("next").addEventListener("click", () => perform(() => loadPage(activeQuery, page + 1)));

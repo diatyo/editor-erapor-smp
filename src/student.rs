@@ -10,6 +10,23 @@ use crate::{ApiError, StateRef, database_error, db};
 const BASE: &str = "public.tabel_siswa";
 const EXTRA: &str = "public.tabel_siswa_pelengkap";
 const PAGE_SIZE: i64 = 25;
+const CLASS_CONTEXT: &str = "
+    WITH latest_regular AS (
+        SELECT max(semester_id) AS semester_id FROM public.tabel_kelas
+        WHERE jenis_rombel = 1
+    ), regular_classes AS (
+        SELECT k.rombongan_belajar_id, k.semester_id, k.nm_kelas
+        FROM public.tabel_kelas k JOIN latest_regular USING (semester_id)
+        WHERE k.jenis_rombel = 1 AND btrim(k.nm_kelas) <> ''
+    ), memberships AS (
+        SELECT a.peserta_didik_id, array_agg(DISTINCT k.nm_kelas::text ORDER BY k.nm_kelas::text) AS classes
+        FROM public.tabel_anggotakelas a JOIN regular_classes k USING (rombongan_belajar_id, semester_id)
+        GROUP BY a.peserta_didik_id
+    )";
+const LIST_FILTER: &str = "
+    FROM public.tabel_siswa s LEFT JOIN memberships m USING (peserta_didik_id)
+    WHERE ($1 = '' OR strpos(lower(s.nm_siswa), lower($1)) > 0 OR s.nis = $1 OR s.nisn = $1)
+      AND ($2::text IS NULL OR $2 = ANY(m.classes))";
 const CONFLICT: &str = "Data siswa sudah berubah. Muat ulang siswa sebelum menyimpan.";
 
 #[derive(Clone, Copy, Serialize)]
@@ -83,6 +100,7 @@ pub(crate) async fn fields() -> Json<&'static [Field]> {
 pub(crate) struct Search {
     query: String,
     page: u32,
+    class_name: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -91,6 +109,7 @@ struct Summary {
     name: String,
     nis: String,
     nisn: Option<String>,
+    classes: Vec<String>,
 }
 
 #[derive(Serialize)]
@@ -99,6 +118,8 @@ pub(crate) struct Results {
     total: i64,
     page: i64,
     pages: i64,
+    class_options: Vec<String>,
+    semester: Option<String>,
 }
 
 pub(crate) async fn list(
@@ -114,23 +135,35 @@ pub(crate) async fn list(
         .isolation_level(tokio_postgres::IsolationLevel::RepeatableRead)
         .read_only(true)
         .start().await.map_err(database_error)?;
-    let filter = "WHERE $1 = '' OR strpos(lower(nm_siswa), lower($1)) > 0 OR nis = $1 OR nisn = $1";
-    let total: i64 = tx.query_one(&format!("SELECT count(*) FROM {BASE} {filter}"), &[&query])
+    let class_name = form.class_name.as_deref();
+    if class_name.is_some_and(|name| name.contains('\0') || name.chars().count() > 255) {
+        return Err(bad_request("Nama kelas tidak valid."));
+    }
+    let class_info = tx.query_one(&format!("{CLASS_CONTEXT}
+        SELECT COALESCE((SELECT max(nama_semester) FROM public.semester WHERE semester_id = l.semester_id),
+            l.semester_id)::text AS semester,
+            ARRAY(SELECT DISTINCT nm_kelas::text FROM regular_classes ORDER BY 1) AS options
+        FROM latest_regular l"), &[]).await.map_err(database_error)?;
+    let semester = class_info.get("semester");
+    let class_options: Vec<String> = class_info.get("options");
+    let total: i64 = tx.query_one(&format!("{CLASS_CONTEXT} SELECT count(*) {LIST_FILTER}"), &[&query, &class_name])
         .await.map_err(database_error)?.get(0);
     let pages = ((total + PAGE_SIZE - 1) / PAGE_SIZE).max(1);
     let page = i64::from(form.page).min(pages);
     let offset = (page - 1) * PAGE_SIZE;
     let rows = tx.query(
-        &format!("SELECT peserta_didik_id::text AS id, nm_siswa, nis, nisn FROM {BASE} {filter}
-             ORDER BY ($1 <> '' AND (nis = $1 OR coalesce(nisn = $1, false))) DESC,
-             lower(nm_siswa), peserta_didik_id LIMIT $2 OFFSET $3"),
-        &[&query, &PAGE_SIZE, &offset],
+        &format!("{CLASS_CONTEXT} SELECT s.peserta_didik_id::text AS id, s.nm_siswa, s.nis, s.nisn,
+                 COALESCE(m.classes, ARRAY[]::text[]) AS classes {LIST_FILTER}
+             ORDER BY ($1 <> '' AND (s.nis = $1 OR coalesce(s.nisn = $1, false))) DESC,
+             lower(s.nm_siswa), s.peserta_didik_id LIMIT $3 OFFSET $4"),
+        &[&query, &class_name, &PAGE_SIZE, &offset],
     ).await.map_err(database_error)?;
     tx.commit().await.map_err(database_error)?;
     let students = rows.into_iter().map(|row| Summary {
         id: row.get("id"), name: row.get("nm_siswa"), nis: row.get("nis"), nisn: row.get("nisn"),
+        classes: row.get("classes"),
     }).collect();
-    Ok(Json(Results { students, total, page, pages }))
+    Ok(Json(Results { students, total, page, pages, class_options, semester }))
 }
 
 #[derive(Deserialize, Serialize, PartialEq)]
@@ -307,6 +340,9 @@ pub(crate) async fn save(
 
 pub(crate) async fn verify(client: &Client, check: bool) -> Result<(), String> {
     client.prepare(&detail_sql()).await.map_err(|error| database_error(error).1)?;
+    client.prepare(&format!("{CLASS_CONTEXT}
+        SELECT m.classes, s.nama_semester FROM memberships m CROSS JOIN public.semester s LIMIT 0"))
+        .await.map_err(|error| database_error(error).1)?;
     if check {
         for field in FIELDS {
             let allowed: bool = client.query_one(

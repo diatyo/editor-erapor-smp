@@ -1,12 +1,12 @@
 # Editor Data Siswa e-Rapor SMP
 
-Editor web lokal untuk e-Rapor SMP 2025.2. Daftar siswa muncul setelah kode akses dimasukkan. Pilih siswa dari daftar berhalaman atau cari berdasarkan nama, NIS, dan NISN.
+Editor web lokal untuk e-Rapor SMP 2025.2. Daftar siswa muncul setelah kode akses dimasukkan. Pilih siswa dari daftar berhalaman atau cari berdasarkan nama, NIS, dan NISN. Nama kelas reguler ditampilkan dari semester terbaru yang memiliki data kelas dan bisa dipakai sebagai filter.
 
 Formulir memuat 27 kolom sesuai Detail Data Siswa, mulai dari identitas dan penerimaan sekolah hingga keluarga, wali, ijazah, transkrip, dan tanggal lulus.
 
 ## Menjalankan di Windows
 
-Unduh [paket Windows x64 siap pakai](https://github.com/diatyo/editor-erapor-smp/releases/download/v2.0.0/Editor-eRapor-SMP-v2-Windows-x64.zip) dari GitHub Releases. Paket ini sudah berisi editor-erapor.exe. Untuk build sendiri, gunakan arsip kode sumber dari menu Code.
+Unduh [paket Windows x64 siap pakai](https://github.com/diatyo/editor-erapor-smp/releases/download/v2.1.0/Editor-eRapor-SMP-v2.1.0-Windows-x64.zip) dari GitHub Releases. Paket ini sudah berisi editor-erapor.exe. Untuk build sendiri, gunakan arsip kode sumber dari menu Code.
 
 1. Pastikan layanan database e-Rapor aktif di mesin yang akan diedit.
 2. Ekstrak ZIP dan jalankan **Buka Editor.cmd**. Di VPS Windows, lakukan ini dari sesi Remote Desktop.

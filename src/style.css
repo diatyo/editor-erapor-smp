@@ -57,6 +57,11 @@ button.secondary { color: var(--forest); border-color: #b9c9bf; background: #f6f
 .row { display: flex; align-items: center; gap: 8px; }
 .search { margin-bottom: 16px; }
 .search button { flex: 0 0 auto; }
+.class-label { margin-top: 12px; }
+.results .class-tag {
+  display: inline-block; margin: 4px 0; padding: 2px 8px; border-radius: 6px;
+  background: #e5eee5; color: var(--forest); font-size: .84rem; font-weight: 600;
+}
 .results { list-style: none; padding: 0; margin: 0; max-height: 460px; overflow: auto; }
 .results li + li { border-top: 1px solid var(--line); }
 .results button {
