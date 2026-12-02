@@ -10,6 +10,25 @@ use crate::{ApiError, StateRef, database_error, db};
 const BASE: &str = "public.tabel_siswa";
 const EXTRA: &str = "public.tabel_siswa_pelengkap";
 const PAGE_SIZE: i64 = 25;
+// Formulir Peserta Didik Dapodik, Agama & Kepercayaan (01–07).
+// The abbreviated label for 07 fits the existing 25-character e-Rapor column.
+const RELIGIONS: &[&str] = &[
+    "Islam", "Kristen", "Katholik", "Hindu", "Budha", "Khonghucu", "Kepercayaan kpd Tuhan YME",
+];
+
+fn canonical_religion(value: &str) -> Option<&'static str> {
+    let key = value.split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase();
+    match key.as_str() {
+        "buddha" => Some("Budha"),
+        "katolik" | "katholik" | "katolik roma" => Some("Katholik"),
+        "konghucu" | "khong hu cu" | "kong hu cu" => Some("Khonghucu"),
+        "protestan" | "kristen protestan" | "kristen/ protestan" | "kristen/protestan" => Some("Kristen"),
+        "kepercayaan" | "kepercayaan kepada tuhan yme" | "kepercayaan terhadap tuhan yme" => {
+            Some("Kepercayaan kpd Tuhan YME")
+        }
+        _ => RELIGIONS.iter().copied().find(|label| label.eq_ignore_ascii_case(&key)),
+    }
+}
 const CLASS_CONTEXT: &str = "
     WITH latest_regular AS (
         SELECT max(semester_id) AS semester_id FROM public.tabel_kelas
@@ -117,22 +136,18 @@ pub(crate) async fn fields(State(state): StateRef) -> Result<Json<Vec<FieldDefin
     let rows = client.query(
         "SELECT DISTINCT category, btrim(label) AS label
          FROM (
-             SELECT 'religion' AS category, agama AS label FROM public.tabel_siswa
-             UNION ALL SELECT 'family', status_dalam_kel FROM public.tabel_siswa_pelengkap
+             SELECT 'family'::text AS category, status_dalam_kel AS label FROM public.tabel_siswa_pelengkap
              UNION ALL SELECT 'occupation', pekerjaan_ayah FROM public.tabel_siswa
              UNION ALL SELECT 'occupation', pekerjaan_ibu FROM public.tabel_siswa
              UNION ALL SELECT 'occupation', pekerjaan_wali FROM public.tabel_siswa
          ) labels
          WHERE btrim(label) <> '' ORDER BY category, label", &[],
     ).await.map_err(database_error)?;
-    let religions = reference_options(&rows, "religion", &[
-        "Islam", "Kristen", "Katolik", "Hindu", "Buddha", "Konghucu", "Kepercayaan",
-    ]);
     let family = reference_options(&rows, "family", &["Anak Kandung", "Anak Tiri", "Anak Angkat"]);
     let occupations = reference_options(&rows, "occupation", &["Tidak Bekerja", "Lainnya"]);
     Ok(Json(FIELDS.iter().map(|field| {
         let options = match field.kind {
-            Kind::Religion => religions.clone(),
+            Kind::Religion => RELIGIONS.iter().map(|label| (*label).to_owned()).collect(),
             Kind::FamilyStatus => family.clone(),
             Kind::Occupation => occupations.clone(),
             _ => Vec::new(),
@@ -257,7 +272,14 @@ fn detail_sql() -> String {
 
 async fn read(db: &impl GenericClient, id: &str) -> Result<Student, ApiError> {
     let row = db.query_opt(&detail_sql(), &[&id]).await.map_err(database_error)?.ok_or_else(not_found)?;
-    let values = FIELDS.iter().map(|field| (field.key, row.get(field.key))).collect();
+    let values = FIELDS.iter().map(|field| {
+        let mut value: Option<String> = row.get(field.key);
+        if matches!(field.kind, Kind::Religion)
+            && let Some(label) = value.as_deref().and_then(canonical_religion) {
+            value = Some(label.to_owned());
+        }
+        (field.key, value)
+    }).collect();
     let version = Version { base: row.get("base_version"), extra: row.get("extra_version") };
     Ok(Student { values, version })
 }
@@ -293,6 +315,10 @@ fn validate_value(field: &Field, value: &str) -> Result<Option<String>, ApiError
     let value = value.trim();
     if value.is_empty() {
         return if field.required { Err(bad_request(format!("{} wajib diisi.", field.label))) } else { Ok(None) };
+    }
+    if matches!(field.kind, Kind::Religion) {
+        return canonical_religion(value).map(|label| Some(label.to_owned()))
+            .ok_or_else(|| bad_request("Pilih agama atau kepercayaan dari daftar Dapodik."));
     }
     if value.contains('\0') || value.chars().count() > field.limit {
         return Err(bad_request(format!("{} maksimal {} karakter dan harus berupa teks valid.", field.label, field.limit)));
