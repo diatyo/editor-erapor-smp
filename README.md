@@ -4,9 +4,11 @@ Editor web lokal untuk e-Rapor SMP 2025.2. Daftar siswa muncul setelah kode akse
 
 Formulir memuat 27 kolom sesuai Detail Data Siswa, mulai dari identitas dan penerimaan sekolah hingga keluarga, wali, ijazah, transkrip, dan tanggal lulus.
 
+Agama, status dalam keluarga, serta pekerjaan ayah, ibu, dan wali memakai dropdown. Pilihan menggabungkan nilai yang sudah dipakai di database e-Rapor dengan pilihan bawaan. Nilai lama tetap ditampilkan saat membuka profil siswa.
+
 ## Menjalankan di Windows
 
-Unduh [paket Windows x64 siap pakai](https://github.com/diatyo/editor-erapor-smp/releases/download/v2.2.0/Editor-eRapor-v2.2-Tailscale-Windows-x64.zip) dari GitHub Releases. Paket ini sudah berisi editor-erapor.exe. Untuk build sendiri, gunakan arsip kode sumber dari menu Code.
+Unduh [paket Windows x64 siap pakai](https://github.com/diatyo/editor-erapor-smp/releases/download/v2.3.0/Editor-eRapor-v2.3-Windows-x64.zip) dari GitHub Releases. Paket ini sudah berisi editor-erapor.exe. Untuk build sendiri, gunakan arsip kode sumber dari menu Code.
 
 1. Pastikan layanan database e-Rapor aktif di mesin yang akan diedit.
 2. Ekstrak ZIP dan jalankan **Buka Editor.cmd**. Di VPS Windows, lakukan ini dari sesi Remote Desktop.
@@ -35,7 +37,7 @@ Tutup editor versi sebelumnya sebelum menjalankan versi ini. Jika port 8765 dipa
 ## Akses dari PC lain dengan Tailscale
 
 1. Pastikan Windows Server dan PC pemakai terhubung ke jaringan Tailscale yang sama. Tutup editor versi sebelumnya.
-2. Ekstrak ZIP versi 2.2 ke folder baru. Dari PowerShell Administrator di Windows Server, masuk ke folder itu lalu jalankan:
+2. Ekstrak ZIP versi 2.3 ke folder baru. Dari PowerShell Administrator di Windows Server, masuk ke folder itu lalu jalankan:
 
 ~~~powershell
 & '.\Buka Editor Tailscale.ps1'

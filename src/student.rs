@@ -31,7 +31,7 @@ const CONFLICT: &str = "Data siswa sudah berubah. Muat ulang siswa sebelum menyi
 
 #[derive(Clone, Copy, Serialize)]
 #[serde(rename_all = "lowercase")]
-enum Kind { Text, Address, Phone, Date, Number, Gender }
+enum Kind { Text, Address, Phone, Date, Number, Gender, Religion, FamilyStatus, Occupation }
 
 impl Kind {
     fn cast(self) -> &'static str {
@@ -69,22 +69,22 @@ static FIELDS: &[Field] = &[
     field!(BASE, "Identitas siswa", tempat_lahir, "Tempat lahir", Text, 50, false),
     field!(BASE, "Identitas siswa", tanggal_lahir, "Tanggal lahir", Date, 10, false),
     field!(BASE, "Identitas siswa", jenis_kelamin, "Jenis kelamin", Gender, 1, false),
-    field!(BASE, "Identitas siswa", agama, "Agama", Text, 25, false),
+    field!(BASE, "Identitas siswa", agama, "Agama", Religion, 25, false),
     field!(BASE, "Identitas siswa", alamat_siswa, "Alamat siswa", Address, 4000, false),
     field!(BASE, "Identitas siswa", telepon_siswa, "Telepon siswa", Phone, 20, false),
     field!(BASE, "Penerimaan sekolah", diterima_tanggal, "Diterima tanggal", Date, 10, false),
     field!(EXTRA, "Penerimaan sekolah", diterima_kelas, "Diterima di kelas", Text, 20, false),
     field!(EXTRA, "Penerimaan sekolah", sekolah_asal, "Asal sekolah", Text, 100, false),
-    field!(EXTRA, "Keluarga dan orang tua", status_dalam_kel, "Status dalam keluarga", Text, 30, false),
+    field!(EXTRA, "Keluarga dan orang tua", status_dalam_kel, "Status dalam keluarga", FamilyStatus, 30, false),
     field!(EXTRA, "Keluarga dan orang tua", anak_ke, "Anak ke", Number, 3, false),
     field!(BASE, "Keluarga dan orang tua", nm_ayah, "Nama ayah", Text, 100, false),
-    field!(BASE, "Keluarga dan orang tua", pekerjaan_ayah, "Pekerjaan ayah", Text, 30, false),
+    field!(BASE, "Keluarga dan orang tua", pekerjaan_ayah, "Pekerjaan ayah", Occupation, 30, false),
     field!(BASE, "Keluarga dan orang tua", nm_ibu, "Nama ibu", Text, 100, false),
-    field!(BASE, "Keluarga dan orang tua", pekerjaan_ibu, "Pekerjaan ibu", Text, 30, false),
+    field!(BASE, "Keluarga dan orang tua", pekerjaan_ibu, "Pekerjaan ibu", Occupation, 30, false),
     field!(EXTRA, "Keluarga dan orang tua", alamat_ortu, "Alamat orang tua", Address, 4000, false),
     field!(EXTRA, "Keluarga dan orang tua", telepon_ortu, "Telepon orang tua", Phone, 20, false),
     field!(BASE, "Wali", nm_wali, "Nama wali", Text, 100, false),
-    field!(BASE, "Wali", pekerjaan_wali, "Pekerjaan wali", Text, 30, false),
+    field!(BASE, "Wali", pekerjaan_wali, "Pekerjaan wali", Occupation, 30, false),
     field!(EXTRA, "Wali", alamat_wali, "Alamat wali", Address, 4000, false),
     field!(EXTRA, "Wali", telepon_wali, "Telepon wali", Phone, 20, false),
     field!(EXTRA, "Kelulusan", no_ijasahnas, "Nomor ijazah nasional", Text, 100, false),
@@ -92,8 +92,53 @@ static FIELDS: &[Field] = &[
     field!(EXTRA, "Kelulusan", tgl_lulus, "Tanggal lulus", Date, 10, false),
 ];
 
-pub(crate) async fn fields() -> Json<&'static [Field]> {
-    Json(FIELDS)
+#[derive(Serialize)]
+pub(crate) struct FieldDefinition {
+    #[serde(flatten)]
+    field: &'static Field,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    options: Vec<String>,
+}
+
+fn reference_options(rows: &[Row], group: &str, defaults: &[&str]) -> Vec<String> {
+    let mut options: BTreeMap<String, String> = defaults.iter()
+        .map(|label| (label.to_lowercase(), (*label).to_owned())).collect();
+    for row in rows {
+        if row.get::<_, &str>("category") == group {
+            let label: String = row.get("label");
+            options.entry(label.to_lowercase()).or_insert(label);
+        }
+    }
+    options.into_values().collect()
+}
+
+pub(crate) async fn fields(State(state): StateRef) -> Result<Json<Vec<FieldDefinition>>, ApiError> {
+    let client = db::connect(&state.database).await.map_err(database_error)?;
+    let rows = client.query(
+        "SELECT DISTINCT category, btrim(label) AS label
+         FROM (
+             SELECT 'religion' AS category, agama AS label FROM public.tabel_siswa
+             UNION ALL SELECT 'family', status_dalam_kel FROM public.tabel_siswa_pelengkap
+             UNION ALL SELECT 'occupation', pekerjaan_ayah FROM public.tabel_siswa
+             UNION ALL SELECT 'occupation', pekerjaan_ibu FROM public.tabel_siswa
+             UNION ALL SELECT 'occupation', pekerjaan_wali FROM public.tabel_siswa
+         ) labels
+         WHERE btrim(label) <> '' ORDER BY category, label", &[],
+    ).await.map_err(database_error)?;
+    let religions = reference_options(&rows, "religion", &[
+        "Islam", "Kristen", "Katolik", "Hindu", "Buddha", "Konghucu", "Kepercayaan",
+    ]);
+    let family = reference_options(&rows, "family", &["Anak Kandung", "Anak Tiri", "Anak Angkat"]);
+    let occupations = reference_options(&rows, "occupation", &["Tidak Bekerja", "Lainnya"]);
+    Ok(Json(FIELDS.iter().map(|field| {
+        let options = match field.kind {
+            Kind::Religion => religions.clone(),
+            Kind::FamilyStatus => family.clone(),
+            Kind::Occupation => occupations.clone(),
+            _ => Vec::new(),
+        };
+        FieldDefinition { field, options }
+    }).collect()))
 }
 
 #[derive(Deserialize)]

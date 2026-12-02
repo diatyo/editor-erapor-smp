@@ -122,7 +122,7 @@ function loadForm(record) {
     if (input instanceof HTMLSelectElement) {
       input.querySelector("[data-legacy]")?.remove();
       if (![...input.options].some((option) => option.value === value)) {
-        const option = new Option(value, value);
+        const option = new Option(value + " (data saat ini)", value);
         option.dataset.legacy = "true";
         input.add(option);
       }
@@ -156,11 +156,15 @@ function buildForm(definitions) {
     label.htmlFor = id;
     label.textContent = field.label;
     let input;
-    if (field.kind === "gender") {
+    if (field.kind === "gender" || field.options?.length) {
       input = document.createElement("select");
       input.add(new Option("Belum diisi", ""));
-      input.add(new Option("Laki-laki", "L"));
-      input.add(new Option("Perempuan", "P"));
+      if (field.kind === "gender") {
+        input.add(new Option("Laki-laki", "L"));
+        input.add(new Option("Perempuan", "P"));
+      } else {
+        for (const label of field.options) input.add(new Option(label, label));
+      }
     } else if (field.kind === "address") {
       input = document.createElement("textarea");
       input.rows = 2;
