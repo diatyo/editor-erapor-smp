@@ -6,7 +6,7 @@ Formulir memuat 27 kolom sesuai Detail Data Siswa, mulai dari identitas dan pene
 
 ## Menjalankan di Windows
 
-Unduh [paket Windows x64 siap pakai](https://github.com/diatyo/editor-erapor-smp/releases/download/v2.1.0/Editor-eRapor-SMP-v2.1.0-Windows-x64.zip) dari GitHub Releases. Paket ini sudah berisi editor-erapor.exe. Untuk build sendiri, gunakan arsip kode sumber dari menu Code.
+Unduh [paket Windows x64 siap pakai](https://github.com/diatyo/editor-erapor-smp/releases/download/v2.2.0/Editor-eRapor-v2.2-Tailscale-Windows-x64.zip) dari GitHub Releases. Paket ini sudah berisi editor-erapor.exe. Untuk build sendiri, gunakan arsip kode sumber dari menu Code.
 
 1. Pastikan layanan database e-Rapor aktif di mesin yang akan diedit.
 2. Ekstrak ZIP dan jalankan **Buka Editor.cmd**. Di VPS Windows, lakukan ini dari sesi Remote Desktop.
@@ -29,8 +29,32 @@ Tutup editor versi sebelumnya sebelum menjalankan versi ini. Jika port 8765 dipa
 - Perubahan berlaku pada database e-Rapor di mesin tempat editor dijalankan. Jika e-Rapor terpasang juga di PC lain, masing-masing memakai database sendiri.
 - Editor hanya menyimpan kolom yang diubah. Perubahan di kedua tabel profil disimpan dalam satu transaksi. Formulir meminta data dimuat ulang jika salah satu baris profil sudah berubah sejak dibuka.
 - Tarik Data Dapodik yang dilakukan kemudian masih bisa menimpa kolom profil yang ditulis ulang oleh e-Rapor. Editor menghindari kebutuhan menarik ulang data hanya untuk koreksi nama orang tua. Koreksi di editor tidak dikirim ke Dapodik.
-- Akses web dibatasi ke loopback **127.0.0.1**. Untuk pemakaian di VPS, buka browser langsung di sesi RDP.
+- Secara default, editor tersedia di loopback **127.0.0.1**. Pengaturan Tailscale di bawah ini menyediakan akses HTTPS privat dari PC lain.
 - Program membaca pengaturan koneksi dari konfigurasi e-Rapor melalui PHP bawaan saat mulai. Kode akses tetap di memori browser setelah dimasukkan. Data siswa dan kredensial database tidak disimpan ke file editor.
+
+## Akses dari PC lain dengan Tailscale
+
+1. Pastikan Windows Server dan PC pemakai terhubung ke jaringan Tailscale yang sama. Tutup editor versi sebelumnya.
+2. Ekstrak ZIP versi 2.2 ke folder baru. Dari PowerShell Administrator di Windows Server, masuk ke folder itu lalu jalankan:
+
+~~~powershell
+& '.\Buka Editor Tailscale.ps1'
+~~~
+
+Jika PowerShell memblokir skrip unduhan, periksa isi skrip dan status kebijakan Windows sebelum menjalankannya. Alternatifnya, jalankan pengaturan berikut secara langsung dari PowerShell Administrator:
+
+~~~powershell
+$ts = 'C:\Program Files\Tailscale\tailscale.exe'
+$dns = ((& $ts status --json | ConvertFrom-Json).Self.DNSName).TrimEnd('.')
+& $ts serve --bg --https=8765 http://127.0.0.1:8765
+.\editor-erapor.exe --tailscale-host ("{0}:8765" -f $dns)
+~~~
+
+3. Jika Tailscale meminta aktivasi HTTPS, selesaikan melalui tautan yang diberikan, lalu jalankan ulang skrip. Jangan gunakan Tailscale Funnel untuk port editor.
+4. Salin URL HTTPS dan kode akses yang tampil. Buka URL itu di PC lain yang terhubung ke Tailscale.
+5. Sesi RDP boleh diputus dengan **Disconnect**. Biarkan editor berjalan. Jika server restart atau pengguna server keluar dengan **Sign out**, jalankan editor lagi untuk mendapatkan kode akses baru.
+
+Editor tetap menerima koneksi HTTP backend melalui loopback. Tailscale Serve menangani HTTPS privat di port 8765. Untuk melepas konfigurasi Tailscale Serve yang dibuat khusus editor, jalankan **tailscale serve --https=8765 off**.
 
 ## Membangun dari sumber
 

@@ -21,6 +21,7 @@ struct AppState {
     database: Config,
     access_code: String,
     host: String,
+    proxy_host: Option<String>,
 }
 
 type StateRef = State<Arc<AppState>>;
@@ -38,7 +39,8 @@ fn database_error(error: tokio_postgres::Error) -> ApiError {
 
 async fn request_policy(State(state): StateRef, request: Request, next: Next) -> Response {
     let headers = request.headers();
-    if headers.get(header::HOST).and_then(|host| host.to_str().ok()) != Some(state.host.as_str()) {
+    let host = headers.get(header::HOST).and_then(|host| host.to_str().ok());
+    if host != Some(state.host.as_str()) && !state.proxy_host.as_deref().is_some_and(|proxy| host == Some(proxy)) {
         return StatusCode::FORBIDDEN.into_response();
     }
     if request.uri().path().starts_with("/api/") {
@@ -65,6 +67,7 @@ async fn run() -> Result<(), String> {
     let mut root = PathBuf::from(r"C:\newappraporsmp2025");
     let mut check = false;
     let mut port = PORT;
+    let mut proxy_host = None;
     let mut args = env::args_os().skip(1);
     while let Some(arg) = args.next() {
         match arg.to_str() {
@@ -73,7 +76,19 @@ async fn run() -> Result<(), String> {
                 .ok_or("Isi lokasi setelah --install-dir.")?,
             Some("--port") => port = args.next().and_then(|arg| arg.to_str()?.parse::<u16>().ok())
                 .filter(|port| *port != 0).ok_or("Isi --port dengan angka 1–65535.")?,
-            _ => return Err("Gunakan --check, --install-dir <folder e-Rapor>, atau --port <angka>.".into()),
+            Some("--tailscale-host") => {
+                let value = args.next().and_then(|arg| arg.into_string().ok())
+                    .ok_or("Isi --tailscale-host dengan nama perangkat Tailscale.")?;
+                let authority: axum::http::uri::Authority = value.parse()
+                    .map_err(|_| "Nama perangkat Tailscale tidak valid.")?;
+                if !authority.host().ends_with(".ts.net") || authority.as_str().contains('@')
+                    || authority.host().split('.').any(|label| label.is_empty()
+                        || !label.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')) {
+                    return Err("Gunakan hostname Tailscale *.ts.net dengan port jika diperlukan.".into());
+                }
+                proxy_host = Some(value);
+            }
+            _ => return Err("Gunakan --check, --install-dir, --port, atau --tailscale-host.".into()),
         }
     }
     let database = db::configuration(&root)?;
@@ -91,9 +106,12 @@ async fn run() -> Result<(), String> {
         .map_err(|error| format!("Gagal membuka port {port}. Tutup editor lama jika masih aktif. {error}"))?;
     let host = format!("127.0.0.1:{port}");
     println!("Buka http://{host}/ pada mesin ini.");
+    if let Some(proxy) = &proxy_host {
+        println!("Alamat Tailscale Serve  https://{proxy}/");
+    }
     println!("Kode akses  {access_code}");
     println!("Tutup jendela ini untuk menghentikan editor.");
-    let state = Arc::new(AppState { database, access_code, host });
+    let state = Arc::new(AppState { database, access_code, host, proxy_host });
     let router = Router::new()
         .route("/", get(|| async { Html(include_str!("index.html")) }))
         .route("/style.css", get(|| async { ([(header::CONTENT_TYPE, "text/css; charset=utf-8")], include_str!("style.css")) }))
