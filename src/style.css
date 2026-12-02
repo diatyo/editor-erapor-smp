@@ -1,0 +1,83 @@
+:root {
+  color-scheme: light;
+  font: 16px/1.55 "Segoe UI", system-ui, sans-serif;
+  background: #f1f4ee;
+  color: #182a23;
+  --forest: #183f32;
+  --muted: #4c6257;
+  --line: #d5e0d8;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+.masthead {
+  min-height: 72px;
+  padding: 12px max(20px, calc((100vw - 1120px) / 2));
+  background: #fcfdfb;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.brand { display: flex; gap: 12px; align-items: center; font-weight: 650; }
+.mark {
+  width: 35px; height: 35px; border-radius: 9px; display: grid; place-items: center;
+  background: var(--forest); color: white; font: italic bold 25px Georgia, serif;
+}
+main { max-width: 1160px; margin: auto; padding: clamp(24px, 5vw, 64px) 20px; }
+h1 { font: 500 clamp(2.2rem, 5vw, 4rem)/1.05 Georgia, serif; margin: 0; letter-spacing: -.035em; }
+h2 { font-size: 1.22rem; line-height: 1.28; margin: 0 0 18px; overflow-wrap: anywhere; }
+.intro { color: var(--muted); margin: 14px 0 30px; }
+.workspace { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 18px; align-items: start; }
+.panel {
+  background: #fff; border: 1px solid var(--line); border-radius: 16px;
+  padding: clamp(16px, 3vw, 28px); box-shadow: 0 4px 14px #253d3210;
+}
+.access { max-width: 440px; }
+.access button { margin-top: 14px; }
+.hint { font-size: .9rem; color: var(--muted); margin: 5px 0 12px; }
+.hint:empty { display: none; }
+.student-id { margin-top: -12px; padding-bottom: 19px; border-bottom: 1px solid var(--line); }
+label { display: block; font-weight: 600; font-size: .92rem; margin-bottom: 6px; }
+input, textarea, button { font: inherit; }
+input, textarea {
+  width: 100%; min-width: 0; padding: 9px 11px; color: inherit; border-radius: 8px;
+  background: #fbfcfa; border: 1px solid #b9c9bf;
+}
+textarea { resize: vertical; min-height: 5em; }
+button {
+  cursor: pointer; border: 1px solid var(--forest); padding: 9px 14px; border-radius: 8px;
+  color: #fff; background: var(--forest); font-weight: 650;
+}
+button:not(:disabled):hover { filter: brightness(1.13); }
+button:disabled { cursor: default; opacity: .55; }
+button.secondary { color: var(--forest); border-color: #b9c9bf; background: #f6faf6; }
+:focus-visible { outline: 3px solid #438b70; outline-offset: 2px; }
+.row { display: flex; align-items: center; gap: 8px; }
+.search { margin-bottom: 16px; }
+.search button { flex: 0 0 auto; }
+.results { list-style: none; padding: 0; margin: 0; max-height: 460px; overflow: auto; }
+.results li + li { border-top: 1px solid var(--line); }
+.results button {
+  display: block; width: 100%; text-align: left; overflow-wrap: anywhere;
+  padding: 10px; background: transparent; color: var(--forest); border-color: transparent;
+}
+.results button:hover, .results button[aria-current="true"] { background: #eaf4ec; }
+.results small { display: block; color: var(--muted); font-weight: 400; }
+fieldset { padding: 0; margin: 4px 0 20px; border: 0; min-inline-size: 0; }
+legend { padding: 0 0 8px; margin-bottom: 12px; font-weight: 650; width: 100%; border-bottom: 1px solid var(--line); }
+.field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+.wide { grid-column: 1 / -1; }
+select {
+  width: 100%; min-width: 0; padding: 9px 11px; color: inherit; font: inherit;
+  border-radius: 8px; background: #fbfcfa; border: 1px solid #b9c9bf;
+}
+.actions { position: sticky; bottom: 0; flex-wrap: wrap; margin-top: 12px; padding: 12px 0 8px; background: #fff; border-top: 1px solid var(--line); }
+.actions .message { flex-basis: 100%; margin: 2px 0 0; }
+.pagination { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; margin-top: 10px; }
+.pagination .hint { margin: 0; }
+.message { background: #e3f2e8; border: 1px solid #bddac7; padding: 10px 16px; border-radius: 9px; }
+.message[data-error="true"] { background: #fff0e9; color: #812f16; border-color: #edc6b9; }
+@media (max-width: 700px) { .workspace { grid-template-columns: 1fr; } }
+@media (max-width: 420px) { .field-grid { grid-template-columns: 1fr; } }

@@ -1,0 +1,7 @@
+/target/
+*.exe
+*.zip
+.env
+*.xsp
+*.sql
+*.dump

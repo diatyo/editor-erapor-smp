@@ -1,0 +1,41 @@
+# Editor Data Siswa e-Rapor SMP
+
+Editor web lokal untuk e-Rapor SMP 2025.2. Daftar siswa muncul setelah kode akses dimasukkan. Pilih siswa dari daftar berhalaman atau cari berdasarkan nama, NIS, dan NISN.
+
+Formulir memuat 27 kolom sesuai Detail Data Siswa, mulai dari identitas dan penerimaan sekolah hingga keluarga, wali, ijazah, transkrip, dan tanggal lulus.
+
+## Menjalankan di Windows
+
+1. Pastikan layanan database e-Rapor aktif di mesin yang akan diedit.
+2. Ekstrak ZIP dan jalankan **Buka Editor.cmd**. Di VPS Windows, lakukan ini dari sesi Remote Desktop.
+3. Buka http://127.0.0.1:8765/ di browser pada mesin yang sama. Salin kode akses dari jendela program.
+4. Pilih siswa dari daftar, cocokkan NIS atau NISN, lalu simpan kolom yang perlu dikoreksi. Muat ulang **Detail Data Siswa** di e-Rapor untuk melihat hasilnya.
+5. Tutup jendela program setelah selesai. Kode akses berubah setiap kali editor dijalankan.
+
+Editor menemukan instalasi di **C:\newappraporsmp2025** secara default. Jika lokasinya berbeda, buka PowerShell di folder hasil ekstrak dan jalankan perintah berikut.
+
+~~~powershell
+.\editor-erapor.exe --install-dir 'D:\newappraporsmp2025'
+~~~
+
+Tambahkan **--check** untuk memeriksa koneksi, metadata, keunikan ID, dan hak edit tanpa menjalankan server web atau mengubah data.
+
+Tutup editor versi sebelumnya sebelum menjalankan versi ini. Jika port 8765 dipakai program lain, jalankan **editor-erapor.exe --port 8766** dan buka alamat yang ditampilkan program.
+
+## Penyimpanan dan Dapodik
+
+- Perubahan berlaku pada database e-Rapor di mesin tempat editor dijalankan. Jika e-Rapor terpasang juga di PC lain, masing-masing memakai database sendiri.
+- Editor hanya menyimpan kolom yang diubah. Perubahan di kedua tabel profil disimpan dalam satu transaksi. Formulir meminta data dimuat ulang jika salah satu baris profil sudah berubah sejak dibuka.
+- Tarik Data Dapodik yang dilakukan kemudian masih bisa menimpa kolom profil yang ditulis ulang oleh e-Rapor. Editor menghindari kebutuhan menarik ulang data hanya untuk koreksi nama orang tua. Koreksi di editor tidak dikirim ke Dapodik.
+- Akses web dibatasi ke loopback **127.0.0.1**. Untuk pemakaian di VPS, buka browser langsung di sesi RDP.
+- Program membaca pengaturan koneksi dari konfigurasi e-Rapor melalui PHP bawaan saat mulai. Kode akses tetap di memori browser setelah dimasukkan. Data siswa dan kredensial database tidak disimpan ke file editor.
+
+## Membangun dari sumber
+
+Gunakan Rust 1.100.1 atau yang lebih baru. Pada Windows dengan toolchain Rust MSVC, instal C++ Build Tools. Jalankan perintah berikut dari folder sumber.
+
+~~~powershell
+cargo build --release --locked
+~~~
+
+Hasil kompilasi ada di **target\release\editor-erapor.exe**.

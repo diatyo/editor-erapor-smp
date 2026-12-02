@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Koreksi Data Siswa · e-Rapor SMP</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><span class="mark" aria-hidden="true">e</span> e-Rapor SMP</div>
+    <button id="lock" class="secondary" type="button" hidden>Kunci editor</button>
+  </header>
+  <main>
+    <h1>Koreksi data siswa</h1>
+    <p class="intro">Pilih siswa untuk memperbarui identitas, data keluarga, dan kelulusan di e-Rapor.</p>
+
+    <section id="access" class="panel access" aria-labelledby="access-title">
+      <h2 id="access-title">Buka editor</h2>
+      <form id="unlock">
+        <label for="token">Kode akses</label>
+        <p class="hint" id="token-hint">Salin kode dari jendela program editor.</p>
+        <input id="token" type="password" required autocomplete="off" spellcheck="false" aria-describedby="token-hint">
+        <button type="submit">Buka editor</button>
+      </form>
+    </section>
+
+    <section id="workspace" class="workspace" hidden aria-label="Editor siswa">
+      <section class="panel" aria-labelledby="find-title">
+        <h2 id="find-title">Daftar siswa</h2>
+        <form id="search" class="search">
+          <label for="query">Nama, NIS, atau NISN</label>
+          <div class="row">
+            <input id="query" type="search" maxlength="100" autocomplete="off">
+            <button type="submit">Cari</button>
+            <button id="clear-search" class="secondary" type="button" hidden>Hapus</button>
+          </div>
+        </form>
+        <p id="search-status" class="hint" role="status"></p>
+        <ul id="results" class="results"></ul>
+        <nav id="pagination" class="pagination" aria-label="Halaman daftar siswa" hidden>
+          <button id="previous" type="button" class="secondary" aria-label="Halaman sebelumnya">←</button>
+          <span id="page-label" class="hint"></span>
+          <button id="next" type="button" class="secondary" aria-label="Halaman berikutnya">→</button>
+        </nav>
+      </section>
+
+      <section id="details" class="panel" aria-labelledby="student-name">
+        <p id="empty" class="hint">Pilih siswa dari daftar untuk membuka formulir koreksi.</p>
+        <form id="edit" hidden>
+          <h2 id="student-name"></h2>
+          <p id="student-id" class="hint student-id"></p>
+          <div id="fields"></div>
+          <div class="row actions">
+            <button id="save" type="submit" disabled>Simpan perubahan</button>
+            <button id="reset" type="button" class="secondary" disabled>Batalkan edit</button>
+            <button id="reload" type="button" class="secondary" hidden>Muat ulang siswa</button>
+            <p id="edit-message" class="message" role="status" hidden></p>
+          </div>
+        </form>
+      </section>
+    </section>
+    <p id="message" class="message" role="status" aria-live="polite" hidden></p>
+  </main>
+</body>
+</html>
