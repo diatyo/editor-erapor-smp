@@ -58,7 +58,13 @@ $dns = ((& $ts status --json | ConvertFrom-Json).Self.DNSName).TrimEnd('.')
 
 Editor tetap menerima koneksi HTTP backend melalui loopback. Tailscale Serve menangani HTTPS privat di port 8765. Untuk melepas konfigurasi Tailscale Serve yang dibuat khusus editor, jalankan **tailscale serve --https=8765 off**.
 
-## Membangun dari sumber
+## Input Ekskul Semua Rombel
+
+Tambahan untuk halaman guru e-Rapor SMP 2025.2 di Windows. Pilih satu ekskul untuk menampilkan semua rombel, mengisi nilai langsung, atau mengunduh dan mengimpor satu file Excel. Pratinjau impor bisa diperiksa sebelum menyimpan.
+
+Unduh [paket Ekskul V2 untuk Windows](https://github.com/diatyo/editor-erapor-smp/releases/download/ekskul-v2.1.0/Input-Nilai-Ekskul-V2-Windows.zip) atau ikuti [petunjuk pemasangan dari sumber](ekskul-v2/README.md). Fitur tersedia di `/input_nilai_ekskul_v2` pada alamat e-Rapor setelah pemasangan.
+
+## Membangun editor dari sumber
 
 Gunakan Rust 1.100.1 atau yang lebih baru. Pada Windows dengan toolchain Rust MSVC, instal C++ Build Tools. Jalankan perintah berikut dari folder sumber.
 
