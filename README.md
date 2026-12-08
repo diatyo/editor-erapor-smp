@@ -62,7 +62,7 @@ Editor tetap menerima koneksi HTTP backend melalui loopback. Tailscale Serve men
 
 Tambahan untuk halaman guru e-Rapor SMP 2025.2 di Windows. Pilih satu ekskul untuk menampilkan semua rombel, mengisi nilai langsung, atau mengunduh dan mengimpor satu file Excel. Pratinjau impor bisa diperiksa sebelum menyimpan.
 
-Unduh [paket Ekskul V2 untuk Windows](https://github.com/diatyo/editor-erapor-smp/releases/download/ekskul-v2.1.0/Input-Nilai-Ekskul-V2-Windows.zip) atau ikuti [petunjuk pemasangan dari sumber](ekskul-v2/README.md). Fitur tersedia di `/input_nilai_ekskul_v2` pada alamat e-Rapor setelah pemasangan.
+Unduh [paket Ekskul V2 untuk Windows](https://github.com/diatyo/editor-erapor-smp/releases/download/ekskul-v2.2.0/Input-Nilai-Ekskul-V2-Windows.zip) atau ikuti [petunjuk pemasangan dari sumber](ekskul-v2/README.md). Setelah pemasangan, pembina membuka `/input_nilai_ekskul_v2` dan admin dapat mengelola nilai ekskul lintas pembina dari `/input_nilai_ekskul_admin`.
 
 ## Membangun editor dari sumber
 

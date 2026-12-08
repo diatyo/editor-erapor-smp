@@ -65,12 +65,28 @@ function install(array $args): void
     if (!$eventAttached && str_contains($oldEvents, '// BEGIN EKSKUL V2 EVENT')) {
         throw new RuntimeException('Ada event Ekskul V2 dengan format berbeda. Instalasi dihentikan.');
     }
+    $adminBlock = implode($eventsEol, [
+        '',
+        '// BEGIN EKSKUL ADMIN ROUTES',
+        '\CodeIgniter\Events\Events::on(\'pre_system\', static function (): void {',
+        '    if (is_file(APPPATH . \'ThirdParty/ekskul-v2-admin.php\')) {',
+        '        require_once APPPATH . \'ThirdParty/ekskul-v2-admin.php\';',
+        '        \EraporEkskulV2\Admin\registerRoutes();',
+        '    }',
+        '});',
+        '// END EKSKUL ADMIN ROUTES',
+        '',
+    ]);
+    $adminAttached = str_contains($oldEvents, $adminBlock);
+    if (!$adminAttached && str_contains($oldEvents, '// BEGIN EKSKUL ADMIN ROUTES')) {
+        throw new RuntimeException('Ada rute admin ekskul dengan format berbeda. Instalasi dihentikan.');
+    }
     if (($args[2] ?? '') === '--uninstall') {
         if ($attached) {
             replace_file($index, str_replace($managed, '', $old));
         }
-        if ($eventAttached) {
-            replace_file($events, str_replace($eventBlock, '', $oldEvents));
+        if ($eventAttached || $adminAttached) {
+            replace_file($events, str_replace([$eventBlock, $adminBlock], '', $oldEvents));
         }
         echo 'Integrasi dilepas. Halaman asli e-Rapor tersedia.', PHP_EOL;
         return;
@@ -81,6 +97,8 @@ function install(array $args): void
         'ekskul-v2-excel.js' => 'public/assets/ekskul-v2-excel.js',
         'ekskul-v2.js' => 'public/assets/ekskul-v2.js',
         'LICENSE-ExcelJS.txt' => 'public/assets/ekskul-v2-excel-LICENSE.txt',
+        'ekskul-v2-admin.php' => 'app/ThirdParty/ekskul-v2-admin.php',
+        'ekskul-v2-progress.php' => 'app/ThirdParty/ekskul-v2-progress.php',
         'ekskul-v2-hook.php' => HOOK,
     ] as $source => $target) {
         $contents = @file_get_contents(__DIR__ . '/' . $source);
@@ -106,13 +124,13 @@ function install(array $args): void
     foreach ($payload as $target => $contents) {
         replace_file($dir . '/' . $target, $contents);
     }
-    if (!$eventAttached) {
-        replace_file($events, $oldEvents . $eventBlock);
+    if (!$eventAttached || !$adminAttached) {
+        replace_file($events, $oldEvents . ($eventAttached ? '' : $eventBlock) . ($adminAttached ? '' : $adminBlock));
     }
     if (!$attached) {
         replace_file($index, str_replace(ANCHOR, $managed . ANCHOR, $old));
     }
-    echo 'Terpasang. Login sebagai pembina dan buka /input_nilai_ekskul_v2.', PHP_EOL;
+    echo 'Terpasang. Admin: /input_nilai_ekskul_admin | Pembina: /input_nilai_ekskul_v2', PHP_EOL;
 }
 
 try {

@@ -23,6 +23,12 @@ Tambahan untuk e-Rapor SMP 2025.2 di Windows. Buka **/input_nilai_ekskul_v2** pa
 
 Predikat dan deskripsi juga dapat diedit langsung di tabel.
 
+## Input sebagai admin
+
+Login sebagai Admin e-Rapor pada sekolah dan semester yang dituju. Klik **Input Nilai Ekskul · Admin** di Dashboard, atau buka `/input_nilai_ekskul_admin`. Pilih ekskul untuk melihat anggota lintas rombel, mengisi nilai langsung, atau meninjau hasil impor Excel sebelum menyimpan.
+
+Rombel nonaktif tersedia untuk diperiksa. Halaman menampilkan keterangan jika detail rombel belum lengkap. Penyimpanan admin dibatalkan untuk seluruh perubahan dalam satu permintaan jika anggota atau nilai terkait sudah berubah.
+
 ## Menyembunyikan pilihan rombel ekskul
 
 Jika diperlukan, buat `wwwroot/writable/ekskul-v2-nonaktif.json` di server e-Rapor. Masukkan nama semester seperti yang tampil di halaman guru dan ID rombel ekskul yang sudah diverifikasi. Gunakan pengaturan ini untuk menyembunyikan rombel dari dropdown halaman per rombel dan Semua Rombel pada semester tersebut.
@@ -36,7 +42,7 @@ Jika diperlukan, buat `wwwroot/writable/ekskul-v2-nonaktif.json` di server e-Rap
 
 UUID di atas adalah contoh. Data rombel, anggota, dan nilai tetap tersimpan di e-Rapor. Untuk menampilkan seluruh pilihan lagi, ubah nama file konfigurasi menjadi `ekskul-v2-nonaktif.json.off` dan muat ulang halaman.
 
-Penyimpanan memakai formulir dan sesi e-Rapor bawaan. Bila simpan pada salah satu rombel terhenti, pesan status melaporkan jumlah perubahan yang sudah dikonfirmasi. Periksa nilai sebelum mencoba ulang.
+Jika profil terpasang, dashboard guru menghitung progres dari peserta ekskul aktif dan menampilkan jumlah peserta yang sudah diberi predikat. Penyimpanan guru memakai formulir dan sesi e-Rapor bawaan. Jika simpan terhenti, halaman melaporkan jumlah perubahan yang sudah dikonfirmasi dan pesan dari e-Rapor jika tersedia.
 
 Pemasang menyimpan salinan **public/index.php** dan **app/Config/Events.php** di **writable**, lalu menambahkan pemanggil dan event untuk halaman ekskul. Untuk melepas integrasi, jalankan:
 
