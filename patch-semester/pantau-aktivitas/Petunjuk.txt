@@ -1,0 +1,18 @@
+Pantau Aktivitas Guru untuk e-Rapor SMP 2025.2 di Windows
+
+1. Ekstrak paket ke satu folder di server e-Rapor.
+2. Pastikan e-Rapor dan PostgreSQL-nya sedang berjalan.
+3. Jalankan Pasang Pantau Aktivitas.cmd sebagai Administrator.
+4. Login sebagai Admin di e-Rapor. Buka Data Pengguna, lalu klik Pantau Aktivitas Guru.
+   Halaman juga bisa dibuka melalui /pantau_aktivitas_pengguna pada alamat e-Rapor yang sama.
+5. Minta guru membuka atau memuat ulang halaman e-Rapor. Aktivitas dicatat sejak patch terpasang.
+
+Dashboard diperbarui setiap 10 detik saat tabnya terlihat. Tab guru yang terlihat mengirim sinyal aktif setiap 20 detik. Guru berstatus Offline setelah 60 detik tanpa sinyal aktif, pada pembaruan dashboard berikutnya. Halaman terakhir mengikuti navigasi ke halaman e-Rapor. Tab lama yang kembali terlihat dapat memperbarui status aktif sambil mempertahankan halaman terakhir yang dibuka.
+
+Patch menambahkan satu tabel khusus dengan satu catatan terakhir per akun guru per sekolah. Tabel menyimpan identitas akun, waktu aktif, waktu membuka halaman, dan rute halaman. Akses pemantauan memakai sesi admin e-Rapor.
+
+Jika lokasi instalasinya berbeda, jalankan dari Command Prompt:
+"Pasang Pantau Aktivitas.cmd" "D:\folder-erapor"
+
+Untuk melepas fitur dari instalasi bawaan, jalankan:
+"Pasang Pantau Aktivitas.cmd" "C:\newappraporsmp2025" --lepas

@@ -28,6 +28,18 @@ Paket memuat `editor-erapor.exe` untuk Windows x64. Gunakan kode akses dari jend
 
 Sumber patch dan opsi pratinjau tersedia di [patch-semester](patch-semester/README.md).
 
+## Patch tambahan di kode sumber
+
+Unduh source ZIP dari menu **Code → Download ZIP**, lalu buka **Paket Patch e-Rapor.cmd** di instalasi Windows untuk memakai menu tambahan berikut.
+
+| Menu | Fungsi |
+| --- | --- |
+| 12. Atur URL e-Rapor untuk domain dan IP | Menetapkan `BASE` sesuai alamat yang dipakai agar tautan aplikasi dan unduhan menuju domain HTTPS atau IP yang dikonfigurasi. |
+| 13. Pasang pemantauan aktivitas guru | Menampilkan status aktif dan halaman terakhir guru melalui **Data Pengguna → Pantau Aktivitas Guru**. |
+| 14. Perbaiki progres nilai mapel agama | Menghitung penilaian berdasarkan peserta mapel yang sesuai pada rombel dan semester guru. |
+
+[Petunjuk pengaturan BASE dan cache unduhan](patch-semester/README.md#akses-lewat-domain-dan-ip) dan [sinkronisasi kesiapan cetak ke Google Sheets](sync-vps/README.md) tersedia di repo ini.
+
 ## Editor biodata
 
 Editor web lokal untuk e-Rapor SMP 2025.2. Daftar siswa muncul setelah kode akses dimasukkan. Pilih siswa dari daftar berhalaman atau cari berdasarkan nama, NIS, dan NISN. Nama kelas reguler ditampilkan dari semester terbaru yang memiliki data kelas dan bisa dipakai sebagai filter.

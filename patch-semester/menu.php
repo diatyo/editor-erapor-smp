@@ -34,6 +34,9 @@ try {
         '9' => ['Keluarkan siswa dari semester', true],
         '10' => ['Pulihkan arsip siswa', true],
         '11' => ['Cek status perbaikan titik deskripsi', true],
+        '12' => ['Atur URL e-Rapor untuk domain dan IP', false],
+        '13' => ['Pasang pemantauan aktivitas guru', false],
+        '14' => ['Perbaiki progres nilai mapel agama', false],
     ];
     echo 'Paket Patch e-Rapor SMP 2025.2', PHP_EOL, 'Instalasi ', $install, PHP_EOL;
     foreach ($actions as $key => [$label]) {
@@ -73,6 +76,9 @@ try {
         '9' => $run(__DIR__ . '/keluarkan-siswa.php', '', $semester),
         '10' => $run(__DIR__ . '/keluarkan-siswa.php', '--pulihkan', $semester),
         '11' => $run($deskripsi, '--cek', $semester),
+        '12' => $run(__DIR__ . '/base-url.php'),
+        '13' => $run(__DIR__ . '/pantau-aktivitas/install.php'),
+        '14' => $run(__DIR__ . '/progres-mapel-agama/install.php'),
     };
     exit($result ? 0 : 1);
 } catch (Throwable $error) {

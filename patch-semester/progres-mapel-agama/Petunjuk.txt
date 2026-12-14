@@ -1,0 +1,13 @@
+Perbaikan Progres Nilai Mapel Agama untuk e-Rapor SMP 2025.2 di Windows
+
+1. Ekstrak seluruh isi ZIP ke satu folder di VPS e-Rapor.
+2. Jalankan Pasang Progres Mapel Agama.cmd sebagai Administrator.
+3. Muat ulang Dashboard Guru. Periksa baris Input Nilai Mata Pelajaran.
+
+Penilaian dihitung per siswa, mapel, dan rombel yang diampu pada semester login. Pada mapel agama, hitungan menggunakan peserta agama yang sesuai. Penugasan mapel umum tetap ikut dihitung pada dashboard guru yang juga mengajar agama. Nilai dibaca langsung dari data nilai rapor tersimpan. Patch ini memperbarui tampilan dengan akses baca-saja ke database.
+
+Untuk instalasi di folder khusus, jalankan dari Command Prompt:
+"Pasang Progres Mapel Agama.cmd" "D:\folder-erapor"
+
+Untuk melepas patch dari folder instalasi bawaan:
+"Pasang Progres Mapel Agama.cmd" "C:\newappraporsmp2025" --lepas

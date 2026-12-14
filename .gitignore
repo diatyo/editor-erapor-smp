@@ -6,3 +6,5 @@
 *.sql
 *.dump
 ekskul-v2-nonaktif.json
+/sync-vps/config.json
+/sync-vps/service-account.json
