@@ -86,3 +86,15 @@ select {
 .message[data-error="true"] { background: #fff0e9; color: #812f16; border-color: #edc6b9; }
 @media (max-width: 700px) { .workspace { grid-template-columns: 1fr; } }
 @media (max-width: 420px) { .field-grid { grid-template-columns: 1fr; } }
+
+.masthead a { color: var(--forest); font-weight: 600; }
+.grade-filters { display: grid; gap: 14px; grid-template-columns: 1fr 1.4fr 1fr; }
+.grade-table { overflow-x: auto; }
+.grade-table table { width: 100%; border-collapse: collapse; min-width: 650px; }
+.grade-table th { background: #eef4ee; text-align: left; }
+.grade-table th, .grade-table td { border-bottom: 1px solid var(--line); padding: 10px; vertical-align: middle; }
+.grade-table td:first-child { font-weight: 600; width: 25%; overflow-wrap: anywhere; }
+.grade-table td:nth-child(3) { width: 19%; }
+.grade-table textarea { min-height: 44px; display: block; }
+.grade-actions .hint { margin: 0; }
+@media (max-width: 700px) { .grade-filters { grid-template-columns: 1fr; } }

@@ -1,5 +1,35 @@
 # Editor Data Siswa e-Rapor SMP
 
+## Paket patch semester untuk Windows
+
+Unduh [Paket Patch e-Rapor SMP Windows x64](https://github.com/diatyo/editor-erapor-smp/releases/download/paket-v1.0.0/Paket-Patch-eRapor-SMP-Windows-x64.zip). Ekstrak di mesin yang menjalankan e-Rapor, lalu jalankan **Paket Patch e-Rapor.cmd**.
+
+| Menu | Fungsi |
+| --- | --- |
+| Pasang Ekskul V2 dan perbaikan titik deskripsi | Memasang halaman ekskul semua rombel untuk pembina dan admin, impor/ekspor Excel, perhitungan progres, serta perapian titik ganda pada deskripsi rapor. |
+| Buka editor biodata dan nilai ekskul | Membuka editor web lokal dengan pencarian siswa, filter kelas, isian referensi, dan pengelolaan nilai ekskul. |
+| Ambil rombel atau detail ekskul | Mengambil rombel dan anggota, atau mengambil bagian ekstrakurikuler dari Data Sekolah Dapodik. Tersedia pengecekan anggota per kelas reguler. |
+| Bersihkan detail ekskul ganda | Menampilkan pratinjau, lalu membersihkan duplikat yang bisa dihapus dalam rombel yang sama. |
+| Lindungi nama kepala sekolah | Mempertahankan nama bergelar pada referensi e-Rapor selama NIP yang sama masih menjabat. |
+| Ganti guru pengampu | Mengubah satu pembelajaran utama dengan memilih semester, kelas, mapel, dan guru pengganti. |
+| Keluarkan siswa atau pulihkan arsip | Mencari satu siswa dengan NISN, lalu mengarsipkan atau memulihkan data rombel dan deskripsi/nilai terkait pada semester terpilih. |
+
+Masukkan kode semester sesuai pilihan di e-Rapor, misalnya `20262` untuk 2026/2027 Genap. Saat beralih semester, jalankan menu **1** untuk memasang atau memperbarui patch dan merapikan deskripsi terlanjur tersimpan pada semester yang dipilih. Perapian deskripsi baru berjalan saat hasil generate disimpan. Angka nilai dan Tujuan Pembelajaran tetap utuh.
+
+Impor Dapodik, pembersihan ekskul, penguncian nama kepala sekolah, pergantian pengampu, dan pengeluaran siswa dijalankan dari menu masing-masing. Impor ekskul memakai pengaturan Web Service e-Rapor. Detail Data Sekolah membutuhkan rombel ekskul yang sudah ada. Profil ekskul nonaktif opsional mengikuti [petunjuk Ekskul V2](ekskul-v2/README.md).
+
+Folder instalasi bawaan `C:\newappraporsmp2025`. Jika berbeda, buka Command Prompt dari folder paket dan jalankan:
+
+~~~cmd
+"Paket Patch e-Rapor.cmd" "D:\lokasi\e-Rapor"
+~~~
+
+Paket memuat `editor-erapor.exe` untuk Windows x64. Gunakan kode akses dari jendela editor. Untuk mengakses editor dari PC lain, ikuti bagian Tailscale di bawah.
+
+Sumber patch dan opsi pratinjau tersedia di [patch-semester](patch-semester/README.md).
+
+## Editor biodata
+
 Editor web lokal untuk e-Rapor SMP 2025.2. Daftar siswa muncul setelah kode akses dimasukkan. Pilih siswa dari daftar berhalaman atau cari berdasarkan nama, NIS, dan NISN. Nama kelas reguler ditampilkan dari semester terbaru yang memiliki data kelas dan bisa dipakai sebagai filter.
 
 Formulir memuat 27 kolom sesuai Detail Data Siswa, mulai dari identitas dan penerimaan sekolah hingga keluarga, wali, ijazah, transkrip, dan tanggal lulus.
@@ -8,7 +38,7 @@ Agama memakai pilihan 01–07 dari [Formulir Peserta Didik](https://sman2slawi.s
 
 ## Menjalankan di Windows
 
-Unduh [paket Windows x64 siap pakai](https://github.com/diatyo/editor-erapor-smp/releases/download/v2.3.1/Editor-eRapor-v2.3.1-Windows-x64.zip) dari GitHub Releases. Paket ini sudah berisi editor-erapor.exe. Untuk build sendiri, gunakan arsip kode sumber dari menu Code.
+Unduh paket patch Windows x64 di atas. Paket ini sudah berisi editor-erapor.exe. Untuk build sendiri, gunakan arsip kode sumber dari menu Code.
 
 1. Pastikan layanan database e-Rapor aktif di mesin yang akan diedit.
 2. Ekstrak ZIP dan jalankan **Buka Editor.cmd**. Di VPS Windows, lakukan ini dari sesi Remote Desktop.
@@ -37,7 +67,7 @@ Tutup editor versi sebelumnya sebelum menjalankan versi ini. Jika port 8765 dipa
 ## Akses dari PC lain dengan Tailscale
 
 1. Pastikan Windows Server dan PC pemakai terhubung ke jaringan Tailscale yang sama. Tutup editor versi sebelumnya.
-2. Ekstrak ZIP versi 2.3.1 ke folder baru. Dari PowerShell Administrator di Windows Server, masuk ke folder itu lalu jalankan:
+2. Ekstrak ZIP ke folder baru. Dari PowerShell Administrator di Windows Server, masuk ke folder itu lalu jalankan:
 
 ~~~powershell
 & '.\Buka Editor Tailscale.ps1'

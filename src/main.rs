@@ -1,4 +1,5 @@
 mod db;
+mod grades;
 mod student;
 
 use std::{env, net::Ipv4Addr, path::PathBuf, process::ExitCode, sync::Arc};
@@ -114,12 +115,18 @@ async fn run() -> Result<(), String> {
     let state = Arc::new(AppState { database, access_code, host, proxy_host });
     let router = Router::new()
         .route("/", get(|| async { Html(include_str!("index.html")) }))
+        .route("/nilai-ekskul", get(|| async { Html(include_str!("grades.html")) }))
+        .route("/grades.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("grades.js")) }))
         .route("/style.css", get(|| async { ([(header::CONTENT_TYPE, "text/css; charset=utf-8")], include_str!("style.css")) }))
         .route("/app.js", get(|| async { ([(header::CONTENT_TYPE, "text/javascript; charset=utf-8")], include_str!("app.js")) }))
         .route("/api/session", get(|| async { StatusCode::NO_CONTENT }))
         .route("/api/fields", get(student::fields))
         .route("/api/search", post(student::list))
         .route("/api/student/{id}", get(student::detail).post(student::save))
+        .route("/api/grades/semesters", get(grades::semesters))
+        .route("/api/grades/{semester}", get(grades::clubs))
+        .route("/api/grades/{semester}/{id}", get(grades::roster).post(grades::save)
+            .layer(DefaultBodyLimit::max(2 * 1024 * 1024)))
         .layer(DefaultBodyLimit::max(128 * 1024))
         .layer(middleware::from_fn_with_state(state.clone(), request_policy))
         .with_state(state);

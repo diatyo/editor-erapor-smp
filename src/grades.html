@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nilai Ekskul · e-Rapor SMP</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/grades.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><span class="mark" aria-hidden="true">e</span> e-Rapor SMP</div>
+    <nav class="row" aria-label="Menu editor">
+      <a href="/">Data Siswa</a>
+      <button type="button" id="lock" class="secondary" hidden>Kunci editor</button>
+    </nav>
+  </header>
+  <main>
+    <h1>Nilai Ekskul</h1>
+    <p class="intro">Isi predikat dan deskripsi anggota ekskul dari semua rombel dalam satu daftar.</p>
+    <section class="panel access" id="access">
+      <h2>Buka editor</h2>
+      <form id="unlock">
+        <label for="token">Kode akses editor</label>
+        <input id="token" type="password" autocomplete="off" required>
+        <button type="submit">Buka editor</button>
+      </form>
+    </section>
+    <section class="panel" id="workspace" hidden aria-label="Input nilai ekskul">
+      <div class="grade-filters">
+        <div><label for="semester">Semester</label><select id="semester"></select></div>
+        <div><label for="club">Ekstrakurikuler</label><select id="club"></select></div>
+        <div><label for="filter">Cari nama atau rombel</label><input id="filter" type="search" autocomplete="off"></div>
+      </div>
+      <p id="summary" class="hint" role="status"></p>
+      <form id="grades" hidden>
+        <div class="grade-table">
+          <table>
+            <thead><tr><th scope="col">Siswa</th><th scope="col">Rombel reguler</th><th scope="col">Predikat</th><th scope="col">Deskripsi</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <footer class="row actions grade-actions">
+          <button id="save" type="submit" disabled>Simpan perubahan</button>
+          <button id="reload" type="button" class="secondary">Muat ulang</button>
+          <span class="hint" id="dirty-count"></span>
+        </footer>
+      </form>
+      <p id="edit-status" role="status" class="message" hidden></p>
+    </section>
+    <p id="status" role="status" class="message" hidden></p>
+  </main>
+</body>
+</html>
